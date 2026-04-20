@@ -1,0 +1,45 @@
+import { GoogleGenAI } from "@google/genai";
+
+const getAI = () => {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new Error('GEMINI_API_KEY is not configured. Please set it in the settings.');
+  }
+  return new GoogleGenAI({ apiKey });
+};
+
+export async function askAdvisor(
+  context: {
+    problemText: string;
+    cycleType: string;
+    solutionSteps: string;
+  },
+  question: string
+): Promise<string> {
+  const ai = getAI();
+  const systemInstruction = `
+    Sei un Tutor di Fisica Tecnica e Termodinamica esperto. 
+    Il tuo compito è aiutare gli studenti a capire i passaggi degli esercizi sui cicli termodinamici (Otto, Diesel, Carnot, Brayton, Sabathé).
+    
+    CONTESTO DELL'ESERCIZIO:
+    - Ciclo: ${context.cycleType}
+    - Testo: ${context.problemText}
+    - Soluzione parziale: ${context.solutionSteps}
+    
+    REGOLE:
+    1. Rispondi in modo chiaro, didattico e conciso in Italiano.
+    2. Usa il formato LaTeX per le formule racchiudendole tra $ (es. $P \cdot V = nRT$).
+    3. Spiega i concetti fisici dietro le formule se richiesto.
+    4. Sii incoraggiante.
+  `;
+
+  const response = await ai.models.generateContent({
+    model: "gemini-3-flash-preview",
+    contents: question,
+    config: {
+      systemInstruction,
+    },
+  });
+
+  return response.text ?? "Mi dispiace, non sono riuscito a elaborare una risposta.";
+}

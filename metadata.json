@@ -1,0 +1,6 @@
+{
+  "name": "ThermoGen - Generatore di Esercizi",
+  "description": "Un'app per generare dinamicamente problemi di termodinamica (cicli Carnot, Otto, Diesel, Brayton) con soluzioni passo-passo e grafici P-V.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
